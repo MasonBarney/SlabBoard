@@ -8,7 +8,7 @@ nice!nano v2 halves.
 | Matrix | 5 rows × 12 columns, 60 keys (full 5×6 grid per half) |
 | Diode direction | `col2row` |
 | Split | BLE, left half is central |
-| Right half | EC12 rotary encoder, nice!view display |
+| Right half | DFRobot SEN0235 (EC11) rotary encoder, nice!view display, 5-way switch on its breakout board |
 | Left half | Azoteq TPS65 trackpad (I²C) |
 | Underglow | none, this board has no LEDs |
 
@@ -47,8 +47,8 @@ nicekeyboards' [official nice!nano v2 pinout](https://nicekeyboards.com/static/1
 | ROW 0–4 | `P0.22`, `P0.24`, `P1.00`, `P0.11`, `P1.04` |
 | COL 0–5 (left) | `P0.31`, `P0.29`, `P0.02`, `P1.15`, `P0.09`, `P1.06` |
 | COL 6–11 (right) | the same six **reversed**, with `col-offset = <6>` |
-| EC12 encoder (right) | A `P0.17`, B `P0.20` |
-| 5-way switch (right) | common → COL 12 `P1.13`; up/down/left/right/centre → ROW 0–4, one diode each |
+| SEN0235 encoder (right) | A `P0.17`, B `P0.20` |
+| 5-way switch (right) | breakout hole C (common) → COL 12 `P1.13`; holes 0–4 (up/down/left/right/centre, through the on-board diodes) → ROW 0–4 |
 | TPS65 trackpad (left) | SDA `P0.17`, SCL `P0.20`, RDY `P1.11`, RST `P1.13`, 3V3 → `VCC` |
 
 \* `P1.01`, `P1.02` and `P1.07` are plated through-holes set inboard of the two edge

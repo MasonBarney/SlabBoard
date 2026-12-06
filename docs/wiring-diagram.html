@@ -168,7 +168,7 @@
       <div><dt>Left half adds</dt><dd>TPS65 trackpad (I&sup2;C) + nice!view (SPI)</dd></div>
       <div><dt>Right half adds</dt><dd>DFRobot SEN0235 encoder + 5-way switch</dd></div>
     </dl>
-    <div class="reflink" style="border-left-color:var(--row)"><b>Revision 2</b><span>Two changes from the built prototype. The nice!view has moved from the right half to the <b>left</b>: a split peripheral cannot show a layer indicator &mdash; ZMK's split link never carries layer state &mdash; so the display must sit on the central half. And the <b>encoder push button has moved off the <code>P1.02</code> inner hole onto <code>P0.08</code></b> on the edge header, where it always could have gone. Revision 2 uses edge-header pins only. <b>New: a 5-way navigation switch on the right half</b>, driven as a seventh column on <code>P1.13</code> (see below). <b>The firmware still builds revision 1, with the display on the right and the switch unimplemented.</b> Do not wire the prototype from this page.</span></div>
+    <div class="reflink" style="border-left-color:var(--row)"><b>Revision 2</b><span>Two changes from the built prototype. The nice!view has moved from the right half to the <b>left</b>: a split peripheral cannot show a layer indicator &mdash; ZMK's split link never carries layer state &mdash; so the display must sit on the central half. And the <b>encoder push button has moved off the <code>P1.02</code> inner hole onto <code>P0.08</code></b> on the edge header, where it always could have gone. Revision 2 uses edge-header pins only. <b>New: a 5-way navigation switch on the right half</b>, mounted on its own small breakout board with the diodes on board, and driven as a seventh column on <code>P1.13</code> (see below). <b>The firmware still puts the display on the right (revision 1) and does not read the encoder push button yet.</b> The 5-way switch is in the firmware on the <code>five-way-switch</code> branch (PR #1), which is not merged yet. Do not wire the prototype from this page.</span></div>
     <div class="reflink">
       <b>Cross-check</b>
       <span>Official nice!nano v2 pinout from nicekeyboards:
@@ -539,12 +539,12 @@
       it used here — <code>P0.10</code>, <code>P1.11</code> and the <code>P1.01</code> inner hole — are
       free again. The encoder here is a <b>DFRobot SEN0235</b>, an EC11 on a small breakout with five pads (VCC, GND, A, B, C). A on <code>P0.17</code>, B on
       <code>P0.20</code>, and the push switch on <code>P0.08</code>, three positions above A in the same
-      column, so the whole encoder harness runs as one block. The 5-way navigation switch takes
-      <code>P1.13</code> as a seventh column and shares the five rows, so it costs one pin. That leaves
+      column, so the whole encoder harness runs as one block. The 5-way navigation switch sits on its own
+      breakout board (diodes on board), takes <code>P1.13</code> as a seventh column and shares the five rows, so it costs one pin. That leaves
       <code>P1.11</code>, <code>P0.10</code> and <code>P0.06</code> spare on the header.
     </p>
     <div class="diagram-wrap">
-<svg viewBox="0 0 900 620" role="img" aria-label="nice!nano v2 right half, viewed from the bottom with USB-C at the top. Left column top to bottom: RAW, GND, RST, VCC, then P0.31, P0.29, P0.02 and P1.15 as matrix columns 5, 4, 3 and 2, P1.13 as column 6 for the 5-way switch common, P1.11 and P0.10 spare, and P0.09 as matrix column 1. Right column top to bottom: P0.06 spare, P0.08 as the SEN0235 encoder push button, two GND pins, P0.17 and P0.20 as SEN0235 encoder A and B, then P0.22, P0.24, P1.00, P0.11 and P1.04 as matrix rows 0 through 4, and P1.06 as matrix column 0.">
+<svg viewBox="0 0 900 620" role="img" aria-label="nice!nano v2 right half, viewed from the bottom with USB-C at the top. Left column top to bottom: RAW, GND, RST, VCC, then P0.31, P0.29, P0.02 and P1.15 as matrix columns 5, 4, 3 and 2, P1.13 as the 5-way switch common (breakout hole C), P1.11 and P0.10 spare, and P0.09 as matrix column 1. Right column top to bottom: P0.06 spare, P0.08 as the SEN0235 encoder push button, two GND pins, P0.17 and P0.20 as SEN0235 encoder A and B, then P0.22, P0.24, P1.00, P0.11 and P1.04 as matrix rows 0 through 4, and P1.06 as matrix column 0.">
   <rect class="boardbody" x="380" y="40" width="140" height="520" rx="10"/>
   <rect class="usbnotch" x="415" y="16" width="70" height="26" rx="4"/>
   <text class="usblabel" x="450" y="34" text-anchor="middle">USB-C</text>
@@ -615,7 +615,7 @@
     <circle cx="380" cy="414" r="3.5" class="pad"/>
     <circle cx="300" cy="414" r="4" class="dot col"/>
     <text x="372" y="409" text-anchor="end" class="silk col">P1.13</text>
-    <text x="292" y="413" text-anchor="end" class="assign col">COL 6 · 5-way common</text>
+    <text x="292" y="413" text-anchor="end" class="assign col">5-way breakout · hole C</text>
     <text x="292" y="425" text-anchor="end" class="alias">SCK · pro_micro 15</text>
   </g>
   <g>
@@ -768,15 +768,15 @@
         </tbody>
       </table>
       <table>
-        <caption>5-way navigation switch (Adafruit 504) — right half</caption>
-        <thead><tr><th>Switch leg</th><th>Goes to</th></tr></thead>
+        <caption>5-way breakout board — right half (6 plated holes)</caption>
+        <thead><tr><th>Hole (silkscreen)</th><th>Goes to</th></tr></thead>
         <tbody>
-          <tr><td>Common</td><td class="pin">P1.13 (COL 6)</td></tr>
-          <tr><td>Up</td><td class="pin">diode &rarr; ROW 0 &middot; P0.22</td></tr>
-          <tr><td>Down</td><td class="pin">diode &rarr; ROW 1 &middot; P0.24</td></tr>
-          <tr><td>Left</td><td class="pin">diode &rarr; ROW 2 &middot; P1.00</td></tr>
-          <tr><td>Right</td><td class="pin">diode &rarr; ROW 3 &middot; P0.11</td></tr>
-          <tr><td>Centre (press)</td><td class="pin">diode &rarr; ROW 4 &middot; P1.04</td></tr>
+          <tr><td>C &middot; switch common</td><td class="pin">P1.13 (own wire)</td></tr>
+          <tr><td>0 &middot; pin 1 via D1</td><td class="pin">ROW 0 &middot; P0.22</td></tr>
+          <tr><td>1 &middot; pin 2 via D2</td><td class="pin">ROW 1 &middot; P0.24</td></tr>
+          <tr><td>2 &middot; pin 3 via D3</td><td class="pin">ROW 2 &middot; P1.00</td></tr>
+          <tr><td>3 &middot; pin 5 via D4</td><td class="pin">ROW 3 &middot; P0.11</td></tr>
+          <tr><td>4 &middot; pin 6 via D5 (press)</td><td class="pin">ROW 4 &middot; P1.04</td></tr>
         </tbody>
       </table>
       <table>
@@ -793,107 +793,17 @@
   </section>
 
   <section id="five-way">
-    <h2>5-way navigation switch — right half</h2>
+    <h2>5-way switch breakout board — right half</h2>
     <p class="lede">
-      The Adafruit 504 is five switches that share one common leg. Wire the common to <code>P1.13</code>
-      and treat it as a seventh column: each direction leg gets its own diode, band toward the row, and
-      lands on one of the five row wires that are already there. The diodes keep the switch from ghosting
-      against the key matrix when you press a direction and a key together. The firmware reads these as key
-      positions 60&ndash;64.
+      The Adafruit 504 is five switches that share one common pin. It mounts on the SlabBoard 5-way breakout,
+      a one-MX-unit board (19.05 &times; 14.775&nbsp;mm, with M2 ears 19.05&nbsp;mm apart) that carries the switch on
+      top and its five 1N4148WS diodes underneath. You do not hand-wire any diodes for it. Six plated holes along the
+      bottom edge, printed <b>0 1 2 3 4 C</b>, are the only connections: <b>C</b> is the switch common and goes to
+      <code>P1.13</code>, the seventh column (COL&nbsp;12 in the firmware), and holes <b>0&ndash;4</b> join ROW&nbsp;0&ndash;4.
+      The firmware reads the five contacts as key positions 60&ndash;64.
     </p>
     <figure>
-      <svg viewBox="0 0 640 300" role="img" aria-label="5-way switch schematic. P1.13, column 6, runs down the left as the switch common. Five branches leave it: up, down, left, right and centre. Each passes through a switch contact, then a diode with its band toward the row, and ends on ROW 0 P0.22, ROW 1 P0.24, ROW 2 P1.00, ROW 3 P0.11 and ROW 4 P1.04 respectively.">
-    <text x="96" y="22" text-anchor="middle" class="silk col">COL 6 · P1.13</text>
-    <text x="96" y="36" text-anchor="middle" class="mini-sub">switch common</text>
-    <line x1="96" y1="44" x2="96" y2="246" class="leader col" style="stroke-width:2.4"/>
-    <rect x="150" y="38" width="96" height="236" rx="8" fill="none" stroke="var(--line-strong)" stroke-dasharray="4 4"/>
-    <text x="198" y="292" text-anchor="middle" class="mini-sub">inside the Adafruit 504</text>
-    <text x="310" y="36" text-anchor="middle" class="mini-sub">diode, band &rarr; row</text>
-    <text x="480" y="36" class="mini-sub">existing row wires</text>
-    <g>
-      <line x1="96" y1="62" x2="170" y2="62" class="leader col"/>
-      <circle cx="96" cy="62" r="3.5" class="dot col"/>
-      <circle cx="174" cy="62" r="3.5" fill="none" class="schem-line"/>
-      <circle cx="216" cy="62" r="3.5" fill="none" class="schem-line"/>
-      <line x1="176" y1="59" x2="214" y2="48" class="schem-line"/>
-      <text x="195" y="80" text-anchor="middle" class="mini-sub">UP</text>
-      <line x1="220" y1="62" x2="300" y2="62" class="schem-line"/>
-      <polygon points="300,53 300,71 318,62" class="schem-fill"/>
-      <line x1="319" y1="53" x2="319" y2="71" class="schem-line"/>
-      <line x1="319" y1="62" x2="470" y2="62" class="leader row"/>
-      <circle cx="470" cy="62" r="4" class="dot row"/>
-      <text x="480" y="66" class="silk row">ROW 0</text>
-      <text x="540" y="66" class="assign row">P0.22</text>
-    </g>
-    <g>
-      <line x1="96" y1="108" x2="170" y2="108" class="leader col"/>
-      <circle cx="96" cy="108" r="3.5" class="dot col"/>
-      <circle cx="174" cy="108" r="3.5" fill="none" class="schem-line"/>
-      <circle cx="216" cy="108" r="3.5" fill="none" class="schem-line"/>
-      <line x1="176" y1="105" x2="214" y2="94" class="schem-line"/>
-      <text x="195" y="126" text-anchor="middle" class="mini-sub">DOWN</text>
-      <line x1="220" y1="108" x2="300" y2="108" class="schem-line"/>
-      <polygon points="300,99 300,117 318,108" class="schem-fill"/>
-      <line x1="319" y1="99" x2="319" y2="117" class="schem-line"/>
-      <line x1="319" y1="108" x2="470" y2="108" class="leader row"/>
-      <circle cx="470" cy="108" r="4" class="dot row"/>
-      <text x="480" y="112" class="silk row">ROW 1</text>
-      <text x="540" y="112" class="assign row">P0.24</text>
-    </g>
-    <g>
-      <line x1="96" y1="154" x2="170" y2="154" class="leader col"/>
-      <circle cx="96" cy="154" r="3.5" class="dot col"/>
-      <circle cx="174" cy="154" r="3.5" fill="none" class="schem-line"/>
-      <circle cx="216" cy="154" r="3.5" fill="none" class="schem-line"/>
-      <line x1="176" y1="151" x2="214" y2="140" class="schem-line"/>
-      <text x="195" y="172" text-anchor="middle" class="mini-sub">LEFT</text>
-      <line x1="220" y1="154" x2="300" y2="154" class="schem-line"/>
-      <polygon points="300,145 300,163 318,154" class="schem-fill"/>
-      <line x1="319" y1="145" x2="319" y2="163" class="schem-line"/>
-      <line x1="319" y1="154" x2="470" y2="154" class="leader row"/>
-      <circle cx="470" cy="154" r="4" class="dot row"/>
-      <text x="480" y="158" class="silk row">ROW 2</text>
-      <text x="540" y="158" class="assign row">P1.00</text>
-    </g>
-    <g>
-      <line x1="96" y1="200" x2="170" y2="200" class="leader col"/>
-      <circle cx="96" cy="200" r="3.5" class="dot col"/>
-      <circle cx="174" cy="200" r="3.5" fill="none" class="schem-line"/>
-      <circle cx="216" cy="200" r="3.5" fill="none" class="schem-line"/>
-      <line x1="176" y1="197" x2="214" y2="186" class="schem-line"/>
-      <text x="195" y="218" text-anchor="middle" class="mini-sub">RIGHT</text>
-      <line x1="220" y1="200" x2="300" y2="200" class="schem-line"/>
-      <polygon points="300,191 300,209 318,200" class="schem-fill"/>
-      <line x1="319" y1="191" x2="319" y2="209" class="schem-line"/>
-      <line x1="319" y1="200" x2="470" y2="200" class="leader row"/>
-      <circle cx="470" cy="200" r="4" class="dot row"/>
-      <text x="480" y="204" class="silk row">ROW 3</text>
-      <text x="540" y="204" class="assign row">P0.11</text>
-    </g>
-    <g>
-      <line x1="96" y1="246" x2="170" y2="246" class="leader col"/>
-      <circle cx="96" cy="246" r="3.5" class="dot col"/>
-      <circle cx="174" cy="246" r="3.5" fill="none" class="schem-line"/>
-      <circle cx="216" cy="246" r="3.5" fill="none" class="schem-line"/>
-      <line x1="176" y1="243" x2="214" y2="232" class="schem-line"/>
-      <text x="195" y="264" text-anchor="middle" class="mini-sub">CENTRE</text>
-      <line x1="220" y1="246" x2="300" y2="246" class="schem-line"/>
-      <polygon points="300,237 300,255 318,246" class="schem-fill"/>
-      <line x1="319" y1="237" x2="319" y2="255" class="schem-line"/>
-      <line x1="319" y1="246" x2="470" y2="246" class="leader row"/>
-      <circle cx="470" cy="246" r="4" class="dot row"/>
-      <text x="480" y="250" class="silk row">ROW 4</text>
-      <text x="540" y="250" class="assign row">P1.04</text>
-    </g>
-      </svg>
-      <figcaption>Same convention as every key: column &rarr; switch &rarr; diode &rarr; row. Adafruit does not
-        publish which leg is which direction, so find the common with a continuity beep (it connects to every
-        other leg when that direction is pressed) and map the rest before you solder. If a direction comes
-        out wrong in use, swap it in the keymap rather than rewiring.</figcaption>
-    </figure>
-
-    <figure>
-      <svg viewBox="0 0 760 520" role="img" aria-label="Wiring the 5-way breakout board to the right half nice!nano. The breakout has six plated holes along its bottom edge: R0 to R4 and COL. R0 to R4 run to the right half nice!nano pins P0.22, P0.24, P1.00, P0.11 and P1.04, which are matrix rows 0 to 4. COL runs to P1.13. The row wires can instead join their row anywhere along the row.">
+      <svg viewBox="0 0 760 520" role="img" aria-label="Wiring the 5-way breakout board to the right half nice!nano. The breakout has six plated holes along its bottom edge, printed 0 to 4 and C. Holes 0 to 4 run to the right half nice!nano pins P0.22, P0.24, P1.00, P0.11 and P1.04, which are matrix rows 0 to 4. Hole C runs to P1.13. The row wires can instead join their row anywhere along the row.">
 <path d="M40,60 L240.025,60 L240.025,93.075 A22.05,22.05 0 0 1 240.025,137.175 L240.025,215.13750000000002 L40,215.13750000000002 L40,137.175 A22.05,22.05 0 0 1 40,93.075 Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.6"/>
 <circle cx="40" cy="115.125" r="11.55" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/>
 <circle cx="240.025" cy="115.125" r="11.55" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/>
@@ -901,7 +811,7 @@
 <circle cx="140.0125" cy="115.125" r="26.25" fill="none" stroke="var(--spare)" stroke-dasharray="3 3"/>
 <text x="140.0125" y="119.125" text-anchor="middle" class="mini-sub">5-way</text>
 <text x="140.0125" y="48" text-anchor="middle" class="mini-title">BREAKOUT · TOP VIEW</text>
-<text x="140.0125" y="34" text-anchor="middle" class="mini-sub">5 diodes on the underside</text>
+<text x="140.0125" y="34" text-anchor="middle" class="mini-sub">19.05 &times; 14.775 mm &middot; M2 holes 19.05 mm apart</text>
 <rect x="506" y="30" width="148" height="400" rx="8" class="boardbody"/>
 <rect x="555.0" y="18" width="50" height="18" rx="3" class="usbnotch"/>
 <text x="580.0" y="30" text-anchor="middle" class="usblabel">USB-C</text>
@@ -970,25 +880,153 @@
 
 
 <polyline points="192.5125,190.72500000000002 192.5125,233.13750000000002 480,233.13750000000002 480,310 520,310" fill="none" class="leader col" style="stroke-width:2;fill:none"/>
-<text x="474" y="304" text-anchor="end" class="mini-sub" style="fill:var(--col)">COL 6</text>
+<text x="474" y="304" text-anchor="end" class="mini-sub" style="fill:var(--col)">C &rarr; P1.13</text>
 <circle cx="87.51249999999999" cy="190.72500000000002" r="5" fill="var(--panel)" stroke="var(--row)" stroke-width="2"/>
-<text x="87.51249999999999" y="212.13750000000002" text-anchor="middle" class="mini-pin" style="font-size:8.5px">R0</text>
+<text x="87.51249999999999" y="181" text-anchor="middle" class="mini-pin" style="font-size:9px">0</text>
 <circle cx="108.51249999999999" cy="190.72500000000002" r="5" fill="var(--panel)" stroke="var(--row)" stroke-width="2"/>
-<text x="108.51249999999999" y="212.13750000000002" text-anchor="middle" class="mini-pin" style="font-size:8.5px">R1</text>
+<text x="108.51249999999999" y="181" text-anchor="middle" class="mini-pin" style="font-size:9px">1</text>
 <circle cx="129.5125" cy="190.72500000000002" r="5" fill="var(--panel)" stroke="var(--row)" stroke-width="2"/>
-<text x="129.5125" y="212.13750000000002" text-anchor="middle" class="mini-pin" style="font-size:8.5px">R2</text>
+<text x="129.5125" y="181" text-anchor="middle" class="mini-pin" style="font-size:9px">2</text>
 <circle cx="150.5125" cy="190.72500000000002" r="5" fill="var(--panel)" stroke="var(--row)" stroke-width="2"/>
-<text x="150.5125" y="212.13750000000002" text-anchor="middle" class="mini-pin" style="font-size:8.5px">R3</text>
+<text x="150.5125" y="181" text-anchor="middle" class="mini-pin" style="font-size:9px">3</text>
 <circle cx="171.5125" cy="190.72500000000002" r="5" fill="var(--panel)" stroke="var(--row)" stroke-width="2"/>
-<text x="171.5125" y="212.13750000000002" text-anchor="middle" class="mini-pin" style="font-size:8.5px">R4</text>
+<text x="171.5125" y="181" text-anchor="middle" class="mini-pin" style="font-size:9px">4</text>
 <circle cx="192.5125" cy="190.72500000000002" r="5" fill="var(--panel)" stroke="var(--col)" stroke-width="2"/>
-<text x="192.5125" y="212.13750000000002" text-anchor="middle" class="mini-pin" style="font-size:8.5px">COL</text>
+<text x="192.5125" y="181" text-anchor="middle" class="mini-pin" style="font-size:9px">C</text>
 </svg>
-      <figcaption><b>Using the breakout board.</b> The diodes are already on the breakout, so it takes six wires and nothing else.
-        <b>COL</b> gets its own wire to <code>P1.13</code>. <b>R0&ndash;R4</b> each join their row. The drawing runs them to the
+      <figcaption><b>Wiring the breakout.</b> The five diodes are already on the board, so it takes six wires and nothing else.
+        Hole <b>C</b> gets its own wire to <code>P1.13</code>. Holes <b>0&ndash;4</b> each join their row. The drawing runs them to the
         row pins on the nice!nano, but a row is one continuous wire, so you can tap it anywhere along its length: the nearest key's
-        row joint is usually shorter. Use 26&ndash;28&nbsp;AWG stranded wire, through the plated holes.</figcaption>
+        row joint is usually shorter. The board is drawn from the top (switch side); from the diode side the hole order reads
+        C, 4, 3, 2, 1, 0. Use 26&ndash;28&nbsp;AWG stranded wire, pushed through the plated holes.</figcaption>
     </figure>
+
+    <figure>
+      <svg viewBox="0 0 700 316" role="img" aria-label="Schematic of the 5-way breakout board. P1.13 on the nice!nano runs to plated hole C, which goes to switch pin 4, the common. Switch pins 1, 2, 3, 5 and 6 each pass through their own diode, D1 to D5, band toward the row, to plated holes 0 to 4, which join ROW 0 P0.22, ROW 1 P0.24, ROW 2 P1.00, ROW 3 P0.11 and ROW 4 P1.04.">
+    <rect x="130" y="40" width="300" height="244" rx="8" fill="none" stroke="var(--line-strong)" stroke-dasharray="4 4"/>
+    <text x="280" y="302" text-anchor="middle" class="mini-sub">on the breakout board (SW1 + D1&ndash;D5)</text>
+    <text x="168" y="62" class="mini-sub">pin 4 &middot; common</text>
+    <line x1="160" y1="80" x2="160" y2="256" class="leader col" style="stroke-width:2.4"/>
+    <text x="20" y="160" class="silk col">P1.13</text>
+    <text x="20" y="190" class="mini-sub">7th column</text>
+    <line x1="20" y1="168" x2="160" y2="168" class="leader col" style="stroke-width:2.4"/>
+    <circle cx="130" cy="168" r="5" fill="var(--panel)" stroke="var(--col)" stroke-width="2"/>
+    <text x="118" y="186" text-anchor="middle" class="mini-pin" style="font-size:9px">C</text>
+    <text x="430" y="32" text-anchor="middle" class="mini-sub">holes</text>
+    <g>
+      <circle cx="160" cy="80" r="3.5" class="dot col"/>
+      <line x1="160" y1="80" x2="190" y2="80" class="leader col"/>
+      <circle cx="194" cy="80" r="3.5" fill="none" class="schem-line"/>
+      <circle cx="236" cy="80" r="3.5" fill="none" class="schem-line"/>
+      <line x1="196" y1="77" x2="234" y2="66" class="schem-line"/>
+      <text x="215" y="98" text-anchor="middle" class="mini-sub">pin 1 &middot; A</text>
+      <line x1="240" y1="80" x2="320" y2="80" class="schem-line"/>
+      <polygon points="320,71 320,89 338,80" class="schem-fill"/>
+      <line x1="339" y1="71" x2="339" y2="89" class="schem-line"/>
+      <text x="329" y="67" text-anchor="middle" class="mini-sub">D1</text>
+      <line x1="339" y1="80" x2="470" y2="80" class="leader row"/>
+      <circle cx="430" cy="80" r="5" fill="var(--panel)" stroke="var(--row)" stroke-width="2"/>
+      <text x="421" y="73" text-anchor="end" class="mini-pin" style="font-size:9px">0</text>
+      <circle cx="470" cy="80" r="4" class="dot row"/>
+      <text x="480" y="84" class="silk row">ROW 0</text>
+      <text x="540" y="84" class="assign row">P0.22</text>
+      <text x="600" y="84" class="mini-sub">up?</text>
+    </g>
+    <g>
+      <circle cx="160" cy="124" r="3.5" class="dot col"/>
+      <line x1="160" y1="124" x2="190" y2="124" class="leader col"/>
+      <circle cx="194" cy="124" r="3.5" fill="none" class="schem-line"/>
+      <circle cx="236" cy="124" r="3.5" fill="none" class="schem-line"/>
+      <line x1="196" y1="121" x2="234" y2="110" class="schem-line"/>
+      <text x="215" y="142" text-anchor="middle" class="mini-sub">pin 2 &middot; B</text>
+      <line x1="240" y1="124" x2="320" y2="124" class="schem-line"/>
+      <polygon points="320,115 320,133 338,124" class="schem-fill"/>
+      <line x1="339" y1="115" x2="339" y2="133" class="schem-line"/>
+      <text x="329" y="111" text-anchor="middle" class="mini-sub">D2</text>
+      <line x1="339" y1="124" x2="470" y2="124" class="leader row"/>
+      <circle cx="430" cy="124" r="5" fill="var(--panel)" stroke="var(--row)" stroke-width="2"/>
+      <text x="421" y="117" text-anchor="end" class="mini-pin" style="font-size:9px">1</text>
+      <circle cx="470" cy="124" r="4" class="dot row"/>
+      <text x="480" y="128" class="silk row">ROW 1</text>
+      <text x="540" y="128" class="assign row">P0.24</text>
+      <text x="600" y="128" class="mini-sub">down?</text>
+    </g>
+    <g>
+      <circle cx="160" cy="168" r="3.5" class="dot col"/>
+      <line x1="160" y1="168" x2="190" y2="168" class="leader col"/>
+      <circle cx="194" cy="168" r="3.5" fill="none" class="schem-line"/>
+      <circle cx="236" cy="168" r="3.5" fill="none" class="schem-line"/>
+      <line x1="196" y1="165" x2="234" y2="154" class="schem-line"/>
+      <text x="215" y="186" text-anchor="middle" class="mini-sub">pin 3 &middot; C</text>
+      <line x1="240" y1="168" x2="320" y2="168" class="schem-line"/>
+      <polygon points="320,159 320,177 338,168" class="schem-fill"/>
+      <line x1="339" y1="159" x2="339" y2="177" class="schem-line"/>
+      <text x="329" y="155" text-anchor="middle" class="mini-sub">D3</text>
+      <line x1="339" y1="168" x2="470" y2="168" class="leader row"/>
+      <circle cx="430" cy="168" r="5" fill="var(--panel)" stroke="var(--row)" stroke-width="2"/>
+      <text x="421" y="161" text-anchor="end" class="mini-pin" style="font-size:9px">2</text>
+      <circle cx="470" cy="168" r="4" class="dot row"/>
+      <text x="480" y="172" class="silk row">ROW 2</text>
+      <text x="540" y="172" class="assign row">P1.00</text>
+      <text x="600" y="172" class="mini-sub">left?</text>
+    </g>
+    <g>
+      <circle cx="160" cy="212" r="3.5" class="dot col"/>
+      <line x1="160" y1="212" x2="190" y2="212" class="leader col"/>
+      <circle cx="194" cy="212" r="3.5" fill="none" class="schem-line"/>
+      <circle cx="236" cy="212" r="3.5" fill="none" class="schem-line"/>
+      <line x1="196" y1="209" x2="234" y2="198" class="schem-line"/>
+      <text x="215" y="230" text-anchor="middle" class="mini-sub">pin 5 &middot; D</text>
+      <line x1="240" y1="212" x2="320" y2="212" class="schem-line"/>
+      <polygon points="320,203 320,221 338,212" class="schem-fill"/>
+      <line x1="339" y1="203" x2="339" y2="221" class="schem-line"/>
+      <text x="329" y="199" text-anchor="middle" class="mini-sub">D4</text>
+      <line x1="339" y1="212" x2="470" y2="212" class="leader row"/>
+      <circle cx="430" cy="212" r="5" fill="var(--panel)" stroke="var(--row)" stroke-width="2"/>
+      <text x="421" y="205" text-anchor="end" class="mini-pin" style="font-size:9px">3</text>
+      <circle cx="470" cy="212" r="4" class="dot row"/>
+      <text x="480" y="216" class="silk row">ROW 3</text>
+      <text x="540" y="216" class="assign row">P0.11</text>
+      <text x="600" y="216" class="mini-sub">right?</text>
+    </g>
+    <g>
+      <circle cx="160" cy="256" r="3.5" class="dot col"/>
+      <line x1="160" y1="256" x2="190" y2="256" class="leader col"/>
+      <circle cx="194" cy="256" r="3.5" fill="none" class="schem-line"/>
+      <circle cx="236" cy="256" r="3.5" fill="none" class="schem-line"/>
+      <line x1="196" y1="253" x2="234" y2="242" class="schem-line"/>
+      <text x="215" y="274" text-anchor="middle" class="mini-sub">pin 6 &middot; centre</text>
+      <line x1="240" y1="256" x2="320" y2="256" class="schem-line"/>
+      <polygon points="320,247 320,265 338,256" class="schem-fill"/>
+      <line x1="339" y1="247" x2="339" y2="265" class="schem-line"/>
+      <text x="329" y="243" text-anchor="middle" class="mini-sub">D5</text>
+      <line x1="339" y1="256" x2="470" y2="256" class="leader row"/>
+      <circle cx="430" cy="256" r="5" fill="var(--panel)" stroke="var(--row)" stroke-width="2"/>
+      <text x="421" y="249" text-anchor="end" class="mini-pin" style="font-size:9px">4</text>
+      <circle cx="470" cy="256" r="4" class="dot row"/>
+      <text x="480" y="260" class="silk row">ROW 4</text>
+      <text x="540" y="260" class="assign row">P1.04</text>
+      <text x="600" y="260" class="mini-sub">press?</text>
+    </g>
+      </svg>
+      <figcaption><b>What is on the board.</b> Same convention as every key: column &rarr; switch &rarr; diode &rarr; row,
+        with each diode's band (cathode) toward the row, which on this board means toward the board centre. Switch pin 4 is the
+        common. The pin numbers come from the ALPS SKQUCAA010 drawing; the directions marked with ? are the firmware's guess
+        and have not been checked with a meter yet. If a direction comes out wrong, swap it in the keymap rather than rewiring.</figcaption>
+    </figure>
+
+    <div class="notes">
+      <ul>
+        <li><b>Test the breakout on the bench first.</b> Multimeter in diode mode, red probe on <b>C</b>, black on a row hole:
+          it reads OL until you hold the one direction wired to that hole, then about 0.5&ndash;0.7. Swap the probes and the same
+          press reads OL. With nothing pressed, no two holes should connect. Write down which direction lights which hole, so
+          the keymap can be matched to it.</li>
+        <li><b>Mounting.</b> Two M2 screws through the ears. Leave about 2&nbsp;mm under the board for the diodes and the
+          switch's pin stubs (about 1.5&nbsp;mm if you trim the leads).</li>
+        <li><b>Board files</b> (Gerbers, KiCad, STEP, footprint drawing and the JLCPCB ordering steps) are in the project's
+          <code>fiveway-breakout</code> folder.</li>
+      </ul>
+    </div>
   </section>
 
   <section class="mechanism">
@@ -1145,7 +1183,8 @@
         <li><b>Battery polarity is not user-serviceable.</b> Double-check +/&minus; against the
           <code>B+</code>/<code>B&minus;</code> silkscreen before connecting — reversed polarity can damage the
           charge circuit.</li>
-        <li><b>Diode direction must be consistent across all 65 switches</b> (30 keys on the left; 30 keys plus the five 5-way contacts on the right) and must match the
+        <li><b>Wire gauge.</b> Matrix lines carry only a few milliamps. 26&ndash;28&nbsp;AWG stranded, silicone-insulated wire is the best fit for the runs to the nice!nano and the breakout; 30&nbsp;AWG solid works but breaks if a joint flexes. Avoid 22&nbsp;AWG or thicker, which is stiff and pulls on the joints.</li>
+        <li><b>Diode direction must be consistent across all 65 switches</b> (30 keys on the left; 30 keys on the right plus the five 5-way contacts, whose diodes are already on the breakout) and must match the
           <code>diode-direction</code> setting in your ZMK matrix transform, or every key will appear to do nothing.</li>
       </ul>
     </div>
@@ -1153,7 +1192,7 @@
 
   <footer>
     nice!nano v2 &middot; pins named as silkscreened (nRF52840 P0.xx / P1.xx) &middot; all pinouts drawn bottom view, USB-C up
-    &middot; display pins match <code>spi3</code> in paw_{left,right}.overlay
+    &middot; pins match <code>slabboard_{left,right}.overlay</code> on the <code>five-way-switch</code> branch, except where revision 2 moves the display
   </footer>
 
 </div>

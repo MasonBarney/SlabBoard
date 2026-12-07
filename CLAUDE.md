@@ -11,7 +11,9 @@ LEFT half (SCK `P0.10`, MOSI `P0.06`, CS `P0.08`, built as
 `slabboard_left nice_view`), no display on the right, the 5-way switch on
 `P1.13` (from `five-way-switch`), and the SEN0235 push button on the right's
 `P0.08` as keymap position 65 via `zmk,kscan-gpio-direct` + `kscan-composite`
-(transform row 5). The sections below still describe revision 1 where they
+(transform row 5). In the revision 2 build the innermost and outermost
+column wires are swapped on both halves (P0.31 inner, P1.06 outer), found
+when testing 2026-12-07; the col-gpios lists swap them back. The sections below still describe revision 1 where they
 differ. First flashed for a wiring test with the left trackpad and display not
 yet connected; the iqs5xx driver fails init cleanly when the pad is absent.
 

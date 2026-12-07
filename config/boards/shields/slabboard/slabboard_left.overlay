@@ -25,12 +25,12 @@
      * typed its rows backwards.
      */
     col-gpios
-        = <&gpio0 31 GPIO_ACTIVE_HIGH>   /* COL 0  P0.31  outer pinky */
+        = <&gpio1  6 GPIO_ACTIVE_HIGH>   /* COL 0  P1.06  outer pinky (rev 2 build: swapped with COL 5) */
         , <&gpio0 29 GPIO_ACTIVE_HIGH>   /* COL 1  P0.29 */
         , <&gpio0  2 GPIO_ACTIVE_HIGH>   /* COL 2  P0.02 */
         , <&gpio1 15 GPIO_ACTIVE_HIGH>   /* COL 3  P1.15 */
         , <&gpio0  9 GPIO_ACTIVE_HIGH>   /* COL 4  P0.09 */
-        , <&gpio1  6 GPIO_ACTIVE_HIGH>   /* COL 5  P1.06  inner index */
+        , <&gpio0 31 GPIO_ACTIVE_HIGH>   /* COL 5  P0.31  inner index (rev 2 build: swapped with COL 0) */
         ;
 };
 

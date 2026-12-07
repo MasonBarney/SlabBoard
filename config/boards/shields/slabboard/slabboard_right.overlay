@@ -29,12 +29,12 @@
      * bindings at positions 60-64 in the keymap rather than rewiring.
      */
     col-gpios
-        = <&gpio1  6 GPIO_ACTIVE_HIGH>   /* COL 6   P1.06 */
+        = <&gpio0 31 GPIO_ACTIVE_HIGH>   /* COL 6   P0.31  inner index (rev 2 build: swapped with COL 11) */
         , <&gpio0  9 GPIO_ACTIVE_HIGH>   /* COL 7   P0.09 */
         , <&gpio1 15 GPIO_ACTIVE_HIGH>   /* COL 8   P1.15 */
         , <&gpio0  2 GPIO_ACTIVE_HIGH>   /* COL 9   P0.02 */
         , <&gpio0 29 GPIO_ACTIVE_HIGH>   /* COL 10  P0.29 */
-        , <&gpio0 31 GPIO_ACTIVE_HIGH>   /* COL 11  P0.31 */
+        , <&gpio1  6 GPIO_ACTIVE_HIGH>   /* COL 11  P1.06  outer pinky (rev 2 build: swapped with COL 6) */
         , <&gpio1 13 GPIO_ACTIVE_HIGH>   /* COL 12  P1.13  5-way switch common */
         ;
 };

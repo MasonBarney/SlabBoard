@@ -4,6 +4,17 @@ ZMK firmware for the SlabBoard, a hand-wired wireless split keyboard on two
 nice!nano v2 halves. One shield, `slabboard`, built as `slabboard_left` and
 `slabboard_right`.
 
+## Branch `revision-2`
+
+This branch builds **revision 2** (the wiring in `docs/`): nice!view on the
+LEFT half (SCK `P0.10`, MOSI `P0.06`, CS `P0.08`, built as
+`slabboard_left nice_view`), no display on the right, the 5-way switch on
+`P1.13` (from `five-way-switch`), and the SEN0235 push button on the right's
+`P0.08` as keymap position 65 via `zmk,kscan-gpio-direct` + `kscan-composite`
+(transform row 5). The sections below still describe revision 1 where they
+differ. First flashed for a wiring test with the left trackpad and display not
+yet connected; the iqs5xx driver fails init cleanly when the pad is absent.
+
 ## The shield
 
 Source of truth is `slabboard.dtsi` + `slabboard_{left,right}.overlay`. It matches

@@ -43,32 +43,45 @@
     status = "okay";
 };
 
-&pinctrl {
-    spi3_default: spi3_default {
-        group1 {
-            psels = <NRF_PSEL(SPIM_MOSI, 1, 1)>,    /* MOSI  P1.01 (inner hole)   */
-                    <NRF_PSEL(SPIM_SCK, 0, 10)>;    /* SCK   P0.10 */
-        };
+/*
+ * Revision 2: no display on this half. The nice!view moved to the left
+ * (central) half, so P0.10, P1.11 and the P1.01 inner hole are free here.
+ */
+
+/*
+ * Encoder push button: SEN0235 pad C on P0.08.
+ *
+ * The 5x7 matrix is full, so the button is read as a direct GPIO and merged
+ * with the matrix by a kscan composite. It lands on composite row 5, column 0,
+ * which the right half's col-offset of 6 turns into RC(5,6): keymap position
+ * 65.
+ *
+ * Active low with the internal pull-up: the button shorts C to GND. If it
+ * reads as permanently pressed instead, the module switches C to VCC and
+ * this wants GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN. Unverified on hardware.
+ */
+/ {
+    encoder_button: encoder_button {
+        compatible = "zmk,kscan-gpio-direct";
+        input-gpios = <&gpio0 8 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;   /* SEN0235 C  P0.08 */
     };
 
-    spi3_sleep: spi3_sleep {
-        group1 {
-            psels = <NRF_PSEL(SPIM_MOSI, 1, 1)>,
-                    <NRF_PSEL(SPIM_SCK, 0, 10)>;
-            low-power-enable;
+    kscan_composite: kscan_composite {
+        compatible = "zmk,kscan-composite";
+        rows = <6>;
+        columns = <7>;
+
+        matrix {
+            kscan = <&kscan0>;
+        };
+
+        button {
+            kscan = <&encoder_button>;
+            row-offset = <5>;
         };
     };
 };
 
-/*
- * nice!view — Sharp ls0xx memory LCD. Chip-select, clock and data only;
- * the part has no D/C line. The display node itself lives in the
- * nice_view_gem shield, which attaches to this label.
- */
-nice_view_spi: &spi3 {
-    compatible = "nordic,nrf-spim";
-    pinctrl-0 = <&spi3_default>;
-    pinctrl-1 = <&spi3_sleep>;
-    pinctrl-names = "default", "sleep";
-    cs-gpios = <&gpio1 11 GPIO_ACTIVE_HIGH>;        /* CS  P1.11 */
+&physical_layout0 {
+    kscan = <&kscan_composite>;
 };

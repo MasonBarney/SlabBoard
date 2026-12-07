@@ -9,6 +9,9 @@
  * switch on the right half: up, down, left, right, centre. Arrows and Enter
  * on Base, scroll and middle click on Mouse, transparent elsewhere.
  *
+ * Position 65, the very last binding, is the encoder's push button (right
+ * half): mute on Base, transparent elsewhere.
+ *
  * SPDX-License-Identifier: MIT
  */
 
@@ -165,6 +168,8 @@
                     &kp LGUI      &kp LALT      &mo 3         &mo 1         &kp LSHIFT    &kp LGUI      &mt LG(RET) RET         &kp SPACE       &mo 2         &mo 4         &kp RALT      &kp LC(ESC)
                     /* 5-way switch: up down left right centre */
                     &kp UP        &kp DOWN      &kp LEFT      &kp RIGHT     &kp RET
+                    /* encoder push button */
+                    &kp C_MUTE
                 >;
                     sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;
             };
@@ -178,6 +183,8 @@
                     &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans
                     /* 5-way switch: up down left right centre */
                     &trans        &trans        &trans        &trans        &trans
+                    /* encoder push button */
+                    &trans
                 >;
                     sensor-bindings = <&inc_dec_kp PG_UP PG_DN>;
             };
@@ -191,6 +198,8 @@
                     &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans
                     /* 5-way switch: up down left right centre */
                     &trans        &trans        &trans        &trans        &trans
+                    /* encoder push button */
+                    &trans
                 >;
                     sensor-bindings = <&inc_dec_kp C_NEXT C_PREV>;
             };
@@ -204,6 +213,8 @@
                     &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans
                     /* 5-way switch: up down left right centre */
                     &trans        &trans        &trans        &trans        &trans
+                    /* encoder push button */
+                    &trans
                 >;
                     sensor-bindings = <&inc_dec_kp C_BRI_UP C_BRI_DN>;
             };
@@ -235,6 +246,8 @@
                     &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans
                     /* 5-way switch: up down left right centre */
                     &msc SCRL_UP  &msc SCRL_DOWN &msc SCRL_LEFT &msc SCRL_RIGHT &mkp MB3
+                    /* encoder push button */
+                    &trans
                 >;
                     sensor-bindings = <&enc_scroll>;
             };

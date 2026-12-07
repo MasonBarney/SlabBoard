@@ -3,7 +3,7 @@
 / {
     physical_layout0: physical_layout_0 {
         compatible = "zmk,physical-layout";
-        display-name = "SlabBoard 5x12 + 5-way";
+        display-name = "SlabBoard 5x12 + 5-way + encoder";
         kscan = <&kscan0>;
         transform = <&matrix_transform0>;
 
@@ -76,6 +76,8 @@
             , <&key_physical_attrs 100 100 1100  650       0     0     0>
             , <&key_physical_attrs 100 100 1300  650       0     0     0>
             , <&key_physical_attrs 100 100 1200  650       0     0     0>
+            /* Encoder push button (position 65), right half. Nominal placement. */
+            , <&key_physical_attrs 100 100 1450  600       0     0     0>
             ;
     };
 };

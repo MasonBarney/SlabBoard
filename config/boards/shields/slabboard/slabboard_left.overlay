@@ -1,5 +1,5 @@
 /*
- * SlabBoard — left half (BLE central, trackpad)
+ * SlabBoard — left half (BLE central, trackpad, nice!view)
  *
  * SPDX-License-Identifier: MIT
  */
@@ -35,14 +35,51 @@
 };
 
 /*
+ * nice!view, revision 2: on the central half, because a split peripheral never
+ * learns the active layer. Sharp ls0xx memory LCD, so CS / SCK / MOSI only.
+ * The display node itself comes from ZMK's built-in nice_view shield
+ * (build.yaml), which attaches to the nice_view_spi label defined here.
+ * Harmless while the display is not yet wired.
+ */
+&pinctrl {
+    spi3_default: spi3_default {
+        group1 {
+            psels = <NRF_PSEL(SPIM_MOSI, 0, 6)>,    /* MOSI  P0.06 */
+                    <NRF_PSEL(SPIM_SCK, 0, 10)>;    /* SCK   P0.10 */
+        };
+    };
+
+    spi3_sleep: spi3_sleep {
+        group1 {
+            psels = <NRF_PSEL(SPIM_MOSI, 0, 6)>,
+                    <NRF_PSEL(SPIM_SCK, 0, 10)>;
+            low-power-enable;
+        };
+    };
+};
+
+nice_view_spi: &spi3 {
+    compatible = "nordic,nrf-spim";
+    pinctrl-0 = <&spi3_default>;
+    pinctrl-1 = <&spi3_sleep>;
+    pinctrl-names = "default", "sleep";
+    cs-gpios = <&gpio0 8 GPIO_ACTIVE_HIGH>;         /* CS  P0.08 */
+};
+
+/*
  * Azoteq TPS65 trackpad, on TWIM0.
  *
  * Driver: AYM1607/zmk-driver-azoteq-iqs5xx, pulled in by config/west.yml.
  * Its README lists the TPS65 as tested. The full property list lives in that
  * module at dts/bindings/input/azoteq,iqs5xx-common.yaml.
  *
- * i2c0 is safe to use here: it shares a peripheral ID with spi0, and this half
- * drives no SPI — the nice!view is on the right half's spi3.
+ * i2c0 is safe to use here: it shares a peripheral ID with spi0, while the
+ * nice!view on this half uses spi3.
+ *
+ * The driver tolerates the pad being absent: init's first I2C write fails,
+ * the device reports not-ready, the RDY interrupt is never armed, and the
+ * rest of the keyboard boots normally. So the same firmware works before and
+ * after the trackpad is wired.
  */
 &pinctrl {
     i2c0_default: i2c0_default {

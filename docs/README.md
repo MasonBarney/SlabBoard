@@ -8,12 +8,12 @@
 > invocation and HID indicators back the other way. Layer state never crosses it,
 > so the display has to live on the central half — which is the left.
 >
-> **The EC12 push switch has moved off the `P1.02` inner hole onto `P0.08`.** It never
+> **The encoder push switch has moved off the `P1.02` inner hole onto `P0.08`.** It never
 > needed to be on an inner hole: `P0.06` and `P0.08` were spare on the right half in
 > revision 1 too. Revision 2 uses edge-header pins only, on both halves.
 >
 > **The firmware in this repository still builds the display on the right (revision 1),
-> and does not implement the encoder switch at all.** Do not wire the prototype from
+> and does not implement the encoder push switch yet.** The 5-way switch is implemented. Do not wire the prototype from
 > this page. `config/` and `docs/` deliberately disagree until revision 2 is built.
 
 
@@ -59,7 +59,7 @@ HTML as source rather than rendering it, so download it and open it in a browser
 
 ![Left half pinout](pinout-left.svg)
 
-## Right half — encoder and display
+## Right half — encoder and 5-way switch
 
 ![Right half pinout](pinout-right.svg)
 
@@ -107,29 +107,52 @@ the only GPIO left on that half.
 The nice!view is a Sharp memory-in-pixel LCD (`sharp,ls0xx`). It takes
 chip-select, clock and data only — **there is no D/C line to wire.**
 
-### EC12 rotary encoder — right half
+### DFRobot SEN0235 encoder — right half
 
-| Leg | Silkscreen |
+The SEN0235 is an EC11 encoder on a small breakout with five pads. The board wires
+the encoder's common and the button's return to its GND pad internally.
+
+| SEN0235 pad | nice!nano |
 |---|---|
+| VCC | `VCC` (3.3 V, not `RAW`) |
+| GND | any GND |
 | A | `P0.17` |
 | B | `P0.20` |
-| C (common) | GND |
-| SW leg 1 | `P0.08` |
-| SW leg 2 | GND |
+| C (push button) | `P0.08` |
 
-`P0.08` sits three positions above `P0.17` in the same column, so the encoder's whole
-harness — SW, its GND leg, the common GND leg, A and B — lands in one contiguous run.
+`P0.08` sits three positions above `P0.17` in the same column, so the whole encoder
+harness lands in one contiguous run. It has 20 detents, so the firmware uses
+`steps = <80>` and `triggers-per-rotation = <20>`.
 
-Revision 1 put this switch on the `P1.02` inner through-hole on the mistaken grounds
-that the right half's header was full. It was not: with the matrix and the encoder's A
-and B wired, the right half used 15 of 18 header pins and `P1.13`, `P0.06` and `P0.08`
-were all free. Revision 2 corrects that. Moving the display off this half is what makes
-the count comfortable rather than what makes it possible — with the switch on `P0.08`,
-the right half uses 14 of 18 and leaves `P1.13`, `P1.11`, `P0.10` and `P0.06` spare.
+Revision 1 put the push switch on the `P1.02` inner through-hole on the mistaken
+grounds that the right half's header was full. Revision 2 puts it on `P0.08`.
 
-The push switch is not in the firmware yet: the 5×6 grid is full, so it needs a
-`zmk,kscan-gpio-direct` plus `kscan-composite` and a 61st keymap position. Wiring it
-costs nothing if it stays unbound.
+The push button is not in the firmware yet: it needs a `zmk,kscan-gpio-direct` plus
+`kscan-composite` and its own keymap position. Wiring it costs nothing if it stays
+unbound.
+
+### 5-way switch breakout board — right half
+
+The Adafruit 504 5-way switch mounts on its own breakout board (files in the
+project's `fiveway-breakout` folder): 19.05 × 14.775 mm, M2 ears 19.05 mm apart,
+with the five 1N4148WS diodes on the underside. No diodes are hand-wired for it. It
+connects through six plated holes along its bottom edge, printed `0 1 2 3 4 C`:
+
+| Hole | On the board | nice!nano |
+|---|---|---|
+| C | switch common (pin 4) | `P1.13`, its own wire (COL 12 in the firmware) |
+| 0 | pin 1 through D1 | ROW 0 `P0.22` |
+| 1 | pin 2 through D2 | ROW 1 `P0.24` |
+| 2 | pin 3 through D3 | ROW 2 `P1.00` |
+| 3 | pin 5 through D4 | ROW 3 `P0.11` |
+| 4 | pin 6 (centre press) through D5 | ROW 4 `P1.04` |
+
+Each row hole can join its row anywhere along the row wire; the nearest key's row
+joint is usually the shortest run. Use 26–28 AWG stranded wire. Keymap positions
+60–64. The firmware assumes up, down, left, right, centre on rows 0–4, but which
+direction is on which pin has not been checked with a meter yet; fix any swap in
+the keymap, not the wiring. After this the right half uses 15 of 18 header pins and
+leaves `P1.11`, `P0.10` and `P0.06` spare.
 
 ### Azoteq TPS65 trackpad — left half
 
@@ -157,8 +180,8 @@ the breakout has I²C pull-ups on SDA/SCL — Azoteq's own boards normally do. I
 fit 4.7 kΩ from each line to 3.3 V, since the bus is configured for 400 kHz.
 
 Driven by [AYM1607/zmk-driver-azoteq-iqs5xx](https://github.com/AYM1607/zmk-driver-azoteq-iqs5xx), an external ZMK module pulled in by `config/west.yml`. The pad
-sits at I²C address `0x74` on `i2c0`. No reset line is wired — the driver treats
-`reset-gpios` as optional.
+sits at I²C address `0x74` on `i2c0`. RST is wired to `P1.13` (active low) and RDY
+to `P1.11`.
 
 ### Power and reset — both halves
 
@@ -183,8 +206,9 @@ sits at I²C address `0x74` on `i2c0`. No reset line is wired — the driver tre
   header ones — they just sit inboard of the two edge rows instead of on them, so
   solder them exactly like any other pin if you do use them. The small square SWD/SWC
   contacts beside them *are* surface pads, for programming; leave them.
-- **EC12 leg order varies by part.** Confirm the shared common with a continuity
-  beep before soldering.
+- **Test the 5-way breakout before wiring it in.** Multimeter in diode mode, red
+  probe on hole C, black on a row hole: OL until you hold the matching direction,
+  then about 0.5–0.7. Note which direction lights which hole.
 - **Thick battery wire will not fit `B+`/`B−`.** Those two holes are smaller than
   the header ones. You do not have to thread the wire through: tin the ring around
   the hole, tin the lead, and solder the wire flat against it, then anchor the wire
@@ -192,5 +216,6 @@ sits at I²C address `0x74` on `i2c0`. No reset line is wired — the driver tre
   and splice the thicker lead to that under heat-shrink. Current here is small — the
   charger runs around 100 mA and the keyboard idles in the tens — so a thin conductor
   costs nothing.
-- **Diode direction must be consistent across all 60 keys** and must match
+- **Diode direction must be consistent across all 65 switches** (60 keys plus the
+  5-way's five contacts, whose diodes are on the breakout) and must match
   `diode-direction = "col2row"` in the shield, or nothing will register.

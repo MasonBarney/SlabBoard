@@ -29,13 +29,16 @@
      * 2026-12-07, rows 0-3 are physically down, right, up, left. The keymap
      * bindings at 60-63 are ordered to match; nothing changed here.
      */
+    /* Revision 2 build, as wired (tested 2026-12-07): the mirror of the
+     * left half, inner index to outer pinky P0.09, P1.15, P0.02, P0.29,
+     * P0.31, P1.06. */
     col-gpios
-        = <&gpio0 31 GPIO_ACTIVE_HIGH>   /* COL 6   P0.31  inner index (rev 2 build: swapped with COL 11) */
-        , <&gpio0  9 GPIO_ACTIVE_HIGH>   /* COL 7   P0.09 */
-        , <&gpio1 15 GPIO_ACTIVE_HIGH>   /* COL 8   P1.15 */
-        , <&gpio0  2 GPIO_ACTIVE_HIGH>   /* COL 9   P0.02 */
-        , <&gpio0 29 GPIO_ACTIVE_HIGH>   /* COL 10  P0.29 */
-        , <&gpio1  6 GPIO_ACTIVE_HIGH>   /* COL 11  P1.06  outer pinky (rev 2 build: swapped with COL 6) */
+        = <&gpio0  9 GPIO_ACTIVE_HIGH>   /* COL 6   P0.09  inner index */
+        , <&gpio1 15 GPIO_ACTIVE_HIGH>   /* COL 7   P1.15 */
+        , <&gpio0  2 GPIO_ACTIVE_HIGH>   /* COL 8   P0.02 */
+        , <&gpio0 29 GPIO_ACTIVE_HIGH>   /* COL 9   P0.29 */
+        , <&gpio0 31 GPIO_ACTIVE_HIGH>   /* COL 10  P0.31 */
+        , <&gpio1  6 GPIO_ACTIVE_HIGH>   /* COL 11  P1.06  outer pinky */
         , <&gpio1 13 GPIO_ACTIVE_HIGH>   /* COL 12  P1.13  5-way switch common */
         ;
 };

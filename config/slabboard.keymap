@@ -6,7 +6,8 @@
  * each row below reads straight across the keyboard left to right.
  *
  * Positions 60-64, the last line of every layer, are the 5-way navigation
- * switch on the right half: up, down, left, right, centre. Arrows and Enter
+ * switch on the right half. As Mason's breakout is wired (tested 2026-12-07)
+ * they are physical down, right, up, left, centre. Arrows and Enter
  * on Base, scroll and middle click on Mouse, transparent elsewhere.
  *
  * Position 65, the very last binding, is the encoder's push button (right
@@ -166,8 +167,8 @@
                     &kp TAB       &mt LG(A) A  &kp S     &kp D     &mt LG(F) F      &kp G         &kp H         &kp J         &kp K         &kp L         &kp SEMI      &kp SQT
                     &bspc_del  &mt LG(Z) Z  &mt LG(X) X   &mt LG(C) C &mt LG(V) V  &mt LG(B) B         &kp N         &kp M         &kp COMMA     &kp DOT       &kp FSLH      &kp GRAVE
                     &kp LGUI      &kp LALT      &mo 3         &mo 1         &kp LSHIFT    &kp LGUI      &mt LG(RET) RET         &kp SPACE       &mo 2         &mo 4         &kp RALT      &kp LC(ESC)
-                    /* 5-way switch: up down left right centre */
-                    &kp UP        &kp DOWN      &kp LEFT      &kp RIGHT     &kp RET
+                    /* 5-way switch, as wired: down right up left centre */
+                    &kp DOWN      &kp RIGHT     &kp UP        &kp LEFT      &kp RET
                     /* encoder push button */
                     &kp C_MUTE
                 >;
@@ -181,7 +182,7 @@
                     &trans        &trans        &trans        &trans        &trans        &trans        &kp LA(LEFT)    &mt LA(LEFT) LEFT      &kp DOWN       &kp UP       &mt LA(RIGHT) RIGHT           &kp LA(RIGHT)
                     &trans        &trans        &cap_in_Chrome         &paste_unformatted_word  &kp LC(LA(LG(M)))        &trans        &trans        &trans        &trans        &kp END       &kp PG_UP     &kp PG_DN
                     &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans
-                    /* 5-way switch: up down left right centre */
+                    /* 5-way switch, as wired: down right up left centre */
                     &trans        &trans        &trans        &trans        &trans
                     /* encoder push button */
                     &trans
@@ -196,7 +197,7 @@
                     &trans        &trans        &trans        &trans        &trans        &trans        &kp UNDER     &kp PLUS      &kp LBRC      &kp RBRC      &kp PIPE      &kp TILDE
                     &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans
                     &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans
-                    /* 5-way switch: up down left right centre */
+                    /* 5-way switch, as wired: down right up left centre */
                     &trans        &trans        &trans        &trans        &trans
                     /* encoder push button */
                     &trans
@@ -211,7 +212,7 @@
                     &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans
                     &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans
                     &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans
-                    /* 5-way switch: up down left right centre */
+                    /* 5-way switch, as wired: down right up left centre */
                     &trans        &trans        &trans        &trans        &trans
                     /* encoder push button */
                     &trans
@@ -244,8 +245,8 @@
                     &trans        &mkp MB4      &mkp MB3     &mkp MB2     &mkp MB1     &mkp MB5      &trans        &trans        &trans        &trans        &trans        &trans
                     &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans
                     &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans
-                    /* 5-way switch: up down left right centre */
-                    &msc SCRL_UP  &msc SCRL_DOWN &msc SCRL_LEFT &msc SCRL_RIGHT &mkp MB3
+                    /* 5-way switch, as wired: down right up left centre */
+                    &msc SCRL_DOWN &msc SCRL_RIGHT &msc SCRL_UP &msc SCRL_LEFT &mkp MB3
                     /* encoder push button */
                     &trans
                 >;

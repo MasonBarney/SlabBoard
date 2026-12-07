@@ -25,8 +25,9 @@
      * their own diode (band toward the row, like every other key):
      *   ROW 0 P0.22 up    ROW 1 P0.24 down   ROW 2 P1.00 left
      *   ROW 3 P0.11 right ROW 4 P1.04 centre
-     * Unverified on hardware. If a direction comes out wrong, swap the
-     * bindings at positions 60-64 in the keymap rather than rewiring.
+     * On the revision 2 build the contacts landed differently: tested
+     * 2026-12-07, rows 0-3 are physically down, right, up, left. The keymap
+     * bindings at 60-63 are ordered to match; nothing changed here.
      */
     col-gpios
         = <&gpio0 31 GPIO_ACTIVE_HIGH>   /* COL 6   P0.31  inner index (rev 2 build: swapped with COL 11) */

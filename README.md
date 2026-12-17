@@ -1,102 +1,121 @@
 # SlabBoard
 
-ZMK firmware for the SlabBoard — a hand-wired wireless split keyboard built on two
-nice!nano v2 halves.
+A hand-wired, wireless split keyboard running [ZMK](https://zmk.dev) on two nice!nano v2
+controllers. 60 keys in two 5×6 grids, an Azoteq trackpad and a nice!view on the left
+half, and a rotary encoder plus a 5-way navigation switch on the right.
 
 | | |
 |---|---|
-| Matrix | 5 rows × 12 columns, 60 keys (full 5×6 grid per half) |
-| Diode direction | `col2row` |
-| Split | BLE, left half is central |
-| Right half | EC12 rotary encoder, nice!view display |
-| Left half | Azoteq TPS65 trackpad (I²C) |
-| Underglow | none, this board has no LEDs |
+| Keys | 60, a full 5×6 grid per half, `col2row` diodes |
+| Controllers | 2 × nice!nano v2, split over BLE, left half is central |
+| Left half | Azoteq TPS65 trackpad (I²C), nice!view display (SPI) with a custom status screen: both halves' battery, host and split-link state, Bluetooth profile, WPM and layer |
+| Right half | DFRobot SEN0235 (EC11) rotary encoder with push button, 5-way navigation switch on its own [breakout board](https://github.com/MasonBarney/SlabBoard-5way-breakout) |
+| Lighting | none |
 
-## Building
+**Wiring it up?** Start with the [wiring reference](docs/README.md). It has pinouts for
+both halves, every pin table, and the full interactive
+[`wiring-diagram.html`](docs/wiring-diagram.html) (download it and open it in a browser).
 
-Pushes that touch `config/**` or `build.yaml` trigger the ZMK build in GitHub
-Actions. Grab the `.uf2` files from the run's artifacts under the **Actions** tab.
+## Keymap
 
-Two targets are built, both on `nice_nano//zmk`:
+Five layers: **Base**, **Lower** (left thumb), **Raise** (right thumb), **Adjust**
+(either thumb) and **Mouse**, which comes up on its own when you touch the trackpad.
+Keys with a dark tag do something else when held: the base layer's letter keys send
+⌘ + that letter on hold.
 
-| Shield | Extras |
+![Base layer](docs/keymap/base.png)
+
+<details>
+<summary><b>Lower</b>: function keys, numbers, arrows, macros</summary>
+
+![Lower layer](docs/keymap/lower.png)
+</details>
+
+<details>
+<summary><b>Raise</b>: symbols and brackets</summary>
+
+![Raise layer](docs/keymap/raise.png)
+</details>
+
+<details>
+<summary><b>Adjust</b>: Bluetooth profiles, reset and bootloader</summary>
+
+![Adjust layer](docs/keymap/adjust.png)
+</details>
+
+<details>
+<summary><b>Mouse</b>: mouse buttons, 5-way scrolling</summary>
+
+![Mouse layer](docs/keymap/mouse.png)
+</details>
+
+The keymap lives in [`config/slabboard.keymap`](config/slabboard.keymap); hold-tap
+timings and the custom macros are listed in [`docs/keymap.md`](docs/keymap.md). The left
+half is built with ZMK Studio support, so you can also remap it live over USB at
+[zmk.studio](https://zmk.studio).
+
+## Bill of materials
+
+For the whole keyboard (both halves):
+
+| Qty | Part | Notes |
+|---|---|---|
+| 2 | nice!nano v2 | One per half. Pins are named as silkscreened (`P0.22`, `P1.15`) throughout the docs |
+| 60 | Key switches + keycaps | The matrix doesn't care which; pick your favourite |
+| 60 | 1N4148 diodes | One per key, band (cathode) toward the row wire |
+| 1 | Azoteq TPS65 trackpad module (IQS5xx) | Left half, I²C. See the [wiring reference](docs/README.md#azoteq-tps65-trackpad--left-half) |
+| 1 | nice!view display | Left half, SPI |
+| 1 | DFRobot SEN0235 rotary encoder breakout (EC11, 20 detents) | Right half. The push button is a key too |
+| 1 | Adafruit 504 5-way navigation switch | Right half |
+| 1 | SlabBoard 5-way breakout PCB + 5 × 1N4148WS (SOD-323) + 2 × M2 screws | [Separate repo](https://github.com/MasonBarney/SlabBoard-5way-breakout) with the Gerbers, its own BOM and JLCPCB / PCBWay ordering steps |
+| 2 | 3.7 V LiPo battery with JST or bare leads | One per half, soldered to `B+` / `B−` |
+| 2 | Small slide switch | On/off, inline on each battery's positive lead |
+| 2 | Momentary push button | Reset, `RST` to `GND`, one per half (optional; double-tap to flash) |
+| — | 26–28 AWG stranded wire, enamelled or bare wire for rows/columns | |
+| — | Case or plate | Not included in this repo |
+
+## Firmware
+
+Pushes that touch `config/**` or `build.yaml` run the ZMK build in GitHub Actions.
+Download the `firmware` zip from the run's page under the **Actions** tab. It holds:
+
+| File | Flash to |
 |---|---|
-| `slabboard_left` | ZMK Studio over USB (`studio-rpc-usb-uart`) |
-| `slabboard_right` | `nice_view` display shield (ZMK built-in) |
-| `settings_reset` | ZMK utility image — wipes stored Bluetooth bonds |
+| `slabboard_left nice_view…uf2` | the left half (central, with the trackpad and nice!view) |
+| `slabboard_right…uf2` | the right half |
+| `settings_reset…uf2` | either half, to wipe stored Bluetooth bonds |
+| `slabboard_left_debug.uf2` | only for trackpad debugging: the left half with USB logging, not for daily use |
 
-**Flash both halves from the same workflow run.** ZMK and its modules are pinned
-to exact revisions in `config/west.yml` so that rebuilds stay compatible; a split
-whose halves were built against different ZMK versions may refuse to pair, with
-nothing in the build log to explain it.
+To flash, double-tap reset on a half so it mounts as a USB drive, then copy the matching
+`.uf2` onto it.
 
-If the halves will not pair, flash `settings_reset.uf2` to each one, then flash the
-real firmware back.
+**Flash both halves from the same workflow run.** ZMK and the trackpad driver are pinned
+to exact revisions in `config/west.yml`, because a split whose halves were built against
+different ZMK versions may refuse to pair. If the halves won't pair, flash
+`settings_reset` to each, then flash the real firmware back.
 
-To flash, double-tap reset on a half to mount it as a USB drive, then copy the
-matching `.uf2` onto it.
+### Trackpad driver
 
-## Pinout
+The TPS65 is driven by the `azoteq,iqs5xx` ZMK module, pinned in `config/west.yml` to
+[a fork](https://github.com/MasonBarney/zmk-driver-azoteq-iqs5xx) of
+[AYM1607/zmk-driver-azoteq-iqs5xx](https://github.com/AYM1607/zmk-driver-azoteq-iqs5xx)
+that fixes an init race (the RDY interrupt could fire while the configuration was still
+being written, so axis settings sometimes didn't stick).
 
-Pins are named as they are silkscreened on the nice!nano v2 — raw nRF52840 port
-names (`P0.22`, `P1.15`), not Pro Micro D-numbers. For the board itself, see
-nicekeyboards' [official nice!nano v2 pinout](https://nicekeyboards.com/static/1788ac663060fd510f4894b286cd97b1/3c492/pinout-v2.png).
+## Repository layout
 
-| Net | Pins |
+| Path | What's there |
 |---|---|
-| ROW 0–4 | `P0.22`, `P0.24`, `P1.00`, `P0.11`, `P1.04` |
-| COL 0–5 (left) | `P0.31`, `P0.29`, `P0.02`, `P1.15`, `P0.09`, `P1.06` |
-| COL 6–11 (right) | the same six **reversed**, with `col-offset = <6>` |
-| EC12 encoder (right) | A `P0.17`, B `P0.20` |
-| TPS65 trackpad (left) | SDA `P0.17`, SCL `P0.20`, RDY `P1.11`, RST `P1.13`, 3V3 → `VCC` |
+| `config/slabboard.keymap` | The keymap |
+| `config/boards/shields/slabboard/` | The shield: matrix, encoder, 5-way, trackpad and display pins, status screen |
+| `config/west.yml` | Pinned ZMK and module revisions |
+| `build.yaml` | Which targets GitHub Actions builds |
+| `docs/` | [Wiring reference](docs/README.md), pinout diagrams, keymap images |
 
-\* `P1.01`, `P1.02` and `P1.07` are plated through-holes set inboard of the two edge
-headers rather than on them — ordinary holes, same size, soldered the same way.
-| nice!view | SCK `P0.10`, MOSI `P1.01`\*, CS `P1.11` |
+## Related
 
-The halves are **mirror images**: on each one `P1.06` is the inner (index) column
-and `P0.31` the outer (pinky) column. Keymap columns run left to right across the
-whole board, so the outer pinky is COL 0 on the left but COL 11 on the right —
-which is why the **left** half's list is reversed and the right half's is not.
-Verified on hardware, in both directions.
-
-## Trackpad
-
-The Azoteq TPS65 on the left half runs over I²C on `i2c0`, driven by
-[AYM1607/zmk-driver-azoteq-iqs5xx](https://github.com/AYM1607/zmk-driver-azoteq-iqs5xx) — an external ZMK module pulled in by `config/west.yml`. Its README lists
-the TPS65 as tested. Gesture and tuning options are documented in that module's
-`dts/bindings/input/azoteq,iqs5xx-common.yaml`.
-
-`P0.17` and `P0.20` do double duty: I²C on the left half, encoder A/B on the
-right. Each half only enables its own.
-
-## Not yet wired up
-
-- **EC12 push switch.** The 5×6 grid is full, so the switch has no matrix position;
-  it needs a `zmk,kscan-gpio-direct` plus `kscan-composite` and a 61st keymap entry.
-  This table places it on `P1.02` with the rest of revision 1; revision 2 moves it to
-  `P0.08`.
-
-## `docs/` describes revision 2, not this firmware
-
-The pin table above matches `config/`, which is **revision 1** — what is built and
-working. [`docs/`](docs/) has moved on to **revision 2**: the nice!view relocates to
-the left half (a split peripheral cannot show a layer indicator) and the encoder
-switch to `P0.08`. The two disagree on purpose until revision 2 is built.
-
-[`docs/`](docs/) has the full wiring reference — rendered pinout diagrams for both
-halves, complete pin tables, and the standalone HTML page with the diode/matrix and
-battery schematics.
-
-See [`CLAUDE.md`](CLAUDE.md) for the nice!nano silkscreen mapping and build notes.
-
-## Layout
-
-`config/slabboard.keymap` — four layers (Base / Lower / Raise / Adjust), 60
-bindings each, with an encoder binding per layer.
-
-[`docs/keymap.md`](docs/keymap.md) renders all four layers as grids.
+- [SlabBoard-5way-breakout](https://github.com/MasonBarney/SlabBoard-5way-breakout): the 5-way switch breakout PCB.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).

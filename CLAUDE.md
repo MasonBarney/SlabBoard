@@ -4,6 +4,20 @@ ZMK firmware for the SlabBoard, a hand-wired wireless split keyboard on two
 nice!nano v2 halves. One shield, `slabboard`, built as `slabboard_left` and
 `slabboard_right`.
 
+## Branch `revision-2`
+
+This branch builds **revision 2** (the wiring in `docs/`): nice!view on the
+LEFT half (SCK `P0.10`, MOSI `P0.06`, CS `P0.08`, built as
+`slabboard_left nice_view`), no display on the right, the 5-way switch on
+`P1.13` (from `five-way-switch`), and the SEN0235 push button on the right's
+`P0.08` as keymap position 65 via `zmk,kscan-gpio-direct` + `kscan-composite`
+(transform row 5). The revision 2 build's column wiring differs from the
+guide, measured 2026-12-07: outer pinky to inner index is P1.06, P0.31, P0.29,
+P0.02, P1.15, P0.09 on both halves (the left lists it in that order, the right
+reversed). The sections below still describe revision 1 where they
+differ. First flashed for a wiring test with the left trackpad and display not
+yet connected; the iqs5xx driver fails init cleanly when the pad is absent.
+
 ## The shield
 
 Source of truth is `slabboard.dtsi` + `slabboard_{left,right}.overlay`. It matches
@@ -23,6 +37,12 @@ the published wiring diagram exactly.
   **left** half. Both directions verified on hardware: reversing the right instead
   made the right hand type backwards, and leaving neither reversed made the left do
   the same.
+- **5-way navigation switch** (right only, Adafruit 504): a 7th column, COL 12 on
+  `P1.13`, wired to the switch's common; each of the five contacts goes through its
+  own diode to one of the shared rows (ROW 0 up, 1 down, 2 left, 3 right, 4 centre).
+  One GPIO instead of five, and `P1.13` is spare on the right in both revision 1 and
+  revision 2. Keymap positions **60-64**, appended after the 60 keys so existing
+  indices did not move; transform is `columns = <13>`. Not yet verified on hardware.
 - **Split**: BLE, **left half is central**
 - **Encoder** (right only): EC12, A `P0.17` / B `P0.20`; `disabled` in the dtsi,
   enabled in `slabboard_right.overlay`
@@ -39,8 +59,8 @@ the published wiring diagram exactly.
   `P0.17`/`P0.20` are I²C on the left and encoder A/B on the right; each half
   only enables its own.
 - **RGB underglow**: none. This board has no LEDs.
-- **Keymap**: `config/slabboard.keymap` — 4 layers (Base / Lower / Raise / Adjust),
-  60 bindings each, encoder sensor-binding per layer
+- **Keymap**: `config/slabboard.keymap` — 5 layers (Base / Lower / Raise / Adjust /
+  Mouse), 65 bindings each (60 keys + the 5-way switch), encoder sensor-binding per layer
 
 ## Pinned revisions
 
@@ -59,8 +79,8 @@ fix when split halves will not pair.
 
 - **EC12 push switch.** Revision 1 documents it on the `P1.02` inner hole,
   revision 2 (`docs/`) on `P0.08`. Either way the 5×6 grid is full, so the switch
-  cannot live in the matrix; it needs a `zmk,kscan-gpio-direct` plus
-  `kscan-composite` and a 61st keymap position.
+  cannot live in the existing columns. Cheapest route now: a second extra column
+  (one more GPIO, one diode), the same trick the 5-way switch uses on COL 12.
 
 ## Other shields here
 
@@ -253,10 +273,31 @@ transform, rather than permuting flags. And mind the ordering trap -- in
 first and the inverts are tested against the **post-swap** code, so with `XY_SWAP`
 set, `X_INVERT` negates what started as the Y value.
 
-## Known bug: the encoder over-triggers 4×
+## Encoder scroll, trackpad scroll, status screen (2026-12-17)
 
-`slabboard.dtsi` has `steps = <30>` and `triggers-per-rotation = <30>`. That fires the
-bound behaviour **four times per physical detent**, whatever encoder is fitted.
+- **Encoder**: Base scrolls, Lower is volume (swapped at Mason's request). Base
+  scroll is a real mouse wheel, `enc_page_scroll` in the keymap, replacing
+  Page Up/Down: `ENC_WHEEL_UNITS` wheel units per detent (tune that number).
+  It is a dedicated `zmk,behavior-input-two-axis` with a 10 ms period held for
+  15 ms, so exactly one report fires per detent. Plain `&msc` in a
+  sensor-rotate is timer driven and emits nothing or a variable amount.
+- **Trackpad**: `natural-scroll-y` on the node flips two-finger vertical scroll.
+  That is the driver negating the delta in software, not an XY_CONFIG_0 bit.
+- **nice!view**: SlabBoard's own central screen, `config/boards/shields/slabboard/
+  status/` + the shield `CMakeLists.txt`. Rows: L battery + host state, R
+  battery + split-link state, BT profiles 1-5 small on one line; then WPM and
+  layer. `slabboard_left.conf` sets `CONFIG_NICE_VIEW_WIDGET_STATUS=n` (the stock
+  widget's screen would collide) and turns on what it used to select. The R
+  battery needs `ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING`; the R link state
+  comes from Zephyr BLE conn callbacks filtered on `BT_CONN_ROLE_CENTRAL`, since
+  ZMK raises no split-connected event on the central.
+
+## Fixed: the encoder over-triggered 4×
+
+`slabboard.dtsi` had `steps = <30>` and `triggers-per-rotation = <30>`, which fired the
+bound behaviour **four times per physical detent**. Now `80` / `20` for the fitted
+DFRobot SEN0235 (20 detents), as of the `five-way-switch` branch. Not yet verified on
+hardware.
 
 `steps` is **quadrature transitions per revolution — 4 × the detent count**, not the
 datasheet's "pulses per revolution." ZMK's config reference calls it *"Number of

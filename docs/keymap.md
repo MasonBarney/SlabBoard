@@ -1,74 +1,51 @@
 # SlabBoard keymap
 
-Generated from [`config/slabboard.keymap`](../config/slabboard.keymap). 5 rows x 12
-columns, 60 keys. Each row reads straight across the board; `|` marks the split
-between the left half (columns 0-5) and the right (columns 6-11).
-
-| Symbol | Meaning |
-|---|---|
-| `▽` | transparent - falls through to the layer below |
-| `*` | mod-tap: this is the **tap**; see *Hold behaviours* below |
-| `~` | a macro or mod-morph; see *Custom behaviours* below |
-| `G-` `A-` `C-` `S-` | Cmd, Alt, Ctrl, Shift |
+Drawn from [`config/slabboard.keymap`](../config/slabboard.keymap): five layers, 66
+positions each (60 keys, the 5-way switch at 60–64 and the encoder's push button at 65).
+Keys with a dark tag do something else when held. Dashed keys (`▽`) fall through to the
+layer below. ⌘ is Gui, ⌥ is Alt, ^ is Ctrl.
 
 | Layer | Reached by |
 |---|---|
 | Base | default |
-| Lower | `MO1`, left thumb |
-| Raise | `MO2`, right thumb |
-| Adjust | `MO3`, either thumb |
+| Lower | hold Lower, left thumb |
+| Raise | hold Raise, right thumb |
+| Adjust | hold Adjust, left thumb |
+| Mouse | touch the trackpad, or hold Mouse, right thumb |
 
 ## Base
 
-```
- ESC     1      2      3      4      5    |   6      7      8      9      0      -   
-  =      Q      W      E      R      T    |   Y*     U*     I*     O*     P      \   
- TAB     A*     S      D      F*     G    |   H      J      K      L      ;      '   
- BD~     Z*     X*     C*     V*     B*   |   N      M      ,      .      /      `   
- GUI    ALT    MO3    MO1    SHFT   GUI   |  ENT*   SPC    MO2    MO3    ALT   C-ESC 
-```
-
-**Encoder:** VOL+ / VOL-
+![Base layer](keymap/base.png)
 
 ## Lower
 
-```
-   `        F1       F2       F3       F4       F5    |    F6       F7       F8       F9      F10      DEL   
-   ▽        1        2        3        4        5     |    6        7        8        9        0       F11   
-   ▽        ▽        ▽        ▽        ▽        ▽     |   A-<-     <-*       v        ^       ->*      A-->  
-   ▽        ▽       CIC~     PUW~   C-A-G-M     ▽     |    ▽        ▽        ▽       END      PGUP     PGDN  
-   ▽        ▽        ▽        ▽        ▽        ▽     |    ▽        ▽        ▽        ▽        ▽        ▽    
-```
-
-**Encoder:** PGUP / PGDN
+![Lower layer](keymap/lower.png)
 
 ## Raise
 
-```
- ~    !    @    #    $    %   |  ^    &    *    (    )   DEL 
- ▽    ▽    ▽    ▽    ▽    ▽   |  -    =    [    ]    \    `  
- ▽    ▽    ▽    ▽    ▽    ▽   |  _    +    {    }    |    ~  
- ▽    ▽    ▽    ▽    ▽    ▽   |  ▽    ▽    ▽    ▽    ▽    ▽  
- ▽    ▽    ▽    ▽    ▽    ▽   |  ▽    ▽    ▽    ▽    ▽    ▽  
-```
-
-**Encoder:** NEXT / PREV
+![Raise layer](keymap/raise.png)
 
 ## Adjust
 
-```
-BTCLR   BT0    BT1    BT2    BT3    BT4   |   ▽      ▽      ▽      ▽      ▽    RESET 
-  ▽      ▽      ▽      ▽      ▽      ▽    |   ▽      ▽      ▽      ▽      ▽     BOOT 
-  ▽      ▽      ▽      ▽      ▽      ▽    |   ▽      ▽      ▽      ▽      ▽      ▽   
-  ▽      ▽      ▽      ▽      ▽      ▽    |   ▽      ▽      ▽      ▽      ▽      ▽   
-  ▽      ▽      ▽      ▽      ▽      ▽    |   ▽      ▽      ▽      ▽      ▽      ▽   
-```
+![Adjust layer](keymap/adjust.png)
 
-**Encoder:** BRI+ / BRI-
+## Mouse
 
-## Hold behaviours (`*`)
+![Mouse layer](keymap/mouse.png)
 
-Tap sends the legend shown in the grid; hold sends this instead.
+## Encoder and 5-way switch
+
+| Layer | Encoder turn | Encoder press | 5-way |
+|---|---|---|---|
+| Base | mouse wheel scroll | Mute | arrows, Enter in the centre |
+| Lower | volume up / down | ▽ | ▽ |
+| Raise | next / previous track | ▽ | ▽ |
+| Adjust | brightness up / down | ▽ | ▽ |
+| Mouse | scroll | ▽ | scroll in each direction, middle click in the centre |
+
+## Hold behaviours
+
+The keys with a dark tag in the pictures. Tap sends the main legend; hold sends this instead.
 
 | Binding | Tap | Hold |
 |---|---|---|
@@ -87,13 +64,13 @@ Tap sends the legend shown in the grid; hold sends this instead.
 | `&mt LA(LEFT) LEFT` | `<-` | `A-<-` |
 | `&mt LA(RIGHT) RIGHT` | `->` | `A-->` |
 
-## Custom behaviours (`~`)
+## Custom behaviours
 
-| Grid | Name | Kind |
+| Shown as | Name | Kind |
 |---|---|---|
-| `BD~` | `&bspc_del` | mod-morph |
-| `CIC~` | `&cap_in_Chrome` | macro |
-| `PUW~` | `&paste_unformatted_word` | mod-morph |
+| Bksp / ⇧ Del | `&bspc_del` | mod-morph |
+| Caps in Chrome | `&cap_in_Chrome` | macro |
+| Paste plain | `&paste_unformatted_word` | mod-morph |
 
 ## Hold-tap timing
 

@@ -1,7 +1,8 @@
 # This file generates the GitHub Actions matrix.
 #
-# SlabBoard: two nice!nano halves, BLE split, left half central.
-# The right half carries the EC12 encoder and the nice!view display.
+# SlabBoard revision 2: two nice!nano halves, BLE split, left half central.
+# The left half carries the trackpad and the nice!view display; the right
+# half carries the SEN0235 encoder and the 5-way switch.
 #
 # Flash BOTH halves from the SAME workflow run — see config/west.yml for why.
 # settings_reset is a ZMK utility image: flash it to a half to wipe stored
@@ -10,11 +11,11 @@
 
 include:
   - board: nice_nano//zmk
-    shield: slabboard_left
+    shield: slabboard_left nice_view
     snippet: studio-rpc-usb-uart
 
   - board: nice_nano//zmk
-    shield: slabboard_right nice_view
+    shield: slabboard_right
 
   - board: nice_nano//zmk
     shield: settings_reset
@@ -62,7 +63,7 @@ include:
   # collide at upload. (ZMK's own build.yml has a `nickname` field for this --
   # build-user-config.yml does not, and silently ignores it.)
   - board: nice_nano//zmk
-    shield: slabboard_left
+    shield: slabboard_left nice_view
     snippet: zmk-usb-logging
     cmake-args: >-
       -DCONFIG_LOG_PROCESS_THREAD_STARTUP_DELAY_MS=8000

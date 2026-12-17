@@ -5,6 +5,14 @@
  * inner index), right half columns 6-11 (inner index to outer pinky), so
  * each row below reads straight across the keyboard left to right.
  *
+ * Positions 60-64, the last line of every layer, are the 5-way navigation
+ * switch on the right half. As Mason's breakout is wired (tested 2026-12-07)
+ * they are physical down, right, up, left, centre. Arrows and Enter
+ * on Base, scroll and middle click on Mouse, transparent elsewhere.
+ *
+ * Position 65, the very last binding, is the encoder's push button (right
+ * half): mute on Base, transparent elsewhere.
+ *
  * SPDX-License-Identifier: MIT
  */
 
@@ -12,6 +20,10 @@
 #include <dt-bindings/zmk/keys.h>
 #include <dt-bindings/zmk/bt.h>
 #include <dt-bindings/zmk/pointing.h>   /* &mkp, &msc, MB1..MB5 */
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+
+/* Wheel units per encoder detent on Base. See enc_page_scroll. */
+#define ENC_WHEEL_UNITS 6
 
 /* Custom Device-tree */
 &mt {
@@ -139,11 +151,52 @@
          * inc_dec_kp as a sensor behaviour, so wrap &msc in a generic
          * zmk,behavior-sensor-rotate to get scroll out of the encoder.
          */
+        /*
+         * Encoder scroll for the Base layer: a real mouse wheel, with a fixed
+         * number of wheel units per detent.
+         *
+         * &msc can't do this. It is timer driven (one report every
+         * trigger-period-ms while "held"), and a sensor-rotate tap is shorter
+         * than one period, so &msc from an encoder emits nothing or a
+         * variable amount. enc_wheel is a second two-axis instance with no
+         * acceleration and a 10 ms period, and enc_page_scroll holds it for
+         * 15 ms: exactly one report per detent, of ENC_WHEEL_UNITS.
+         *
+         * Replaces Page Up / Page Down (Mason, 2026-12-17: "just a bit
+         * slower"). TUNE ENC_WHEEL_UNITS: higher scrolls further per click.
+         * To flip the knob's direction, swap the two bindings.
+         */
+        enc_wheel: enc_wheel {
+            compatible = "zmk,behavior-input-two-axis";
+            #binding-cells = <1>;
+            x-input-code = <INPUT_REL_HWHEEL>;
+            y-input-code = <INPUT_REL_WHEEL>;
+            trigger-period-ms = <10>;
+            time-to-max-speed-ms = <0>;
+            acceleration-exponent = <0>;
+        };
+
+        enc_page_scroll: enc_page_scroll {
+            compatible = "zmk,behavior-sensor-rotate";
+            #sensor-binding-cells = <0>;
+            /* speed is units per second; 10 ms of it = ENC_WHEEL_UNITS */
+            bindings = <&enc_wheel MOVE_Y(ENC_WHEEL_UNITS * 100)>,
+                       <&enc_wheel MOVE_Y(-(ENC_WHEEL_UNITS * 100))>;
+            tap-ms = <15>;
+        };
+
         enc_scroll: enc_scroll {
             compatible = "zmk,behavior-sensor-rotate";
             #sensor-binding-cells = <0>;
             bindings = <&msc SCRL_UP>, <&msc SCRL_DOWN>;
         };
+    };
+};
+
+/ {
+    enc_wheel_listener: enc_wheel_listener {
+        compatible = "zmk,input-listener";
+        device = <&enc_wheel>;
     };
 };
 
@@ -159,8 +212,12 @@
                     &kp TAB       &mt LG(A) A  &kp S     &kp D     &mt LG(F) F      &kp G         &kp H         &kp J         &kp K         &kp L         &kp SEMI      &kp SQT
                     &bspc_del  &mt LG(Z) Z  &mt LG(X) X   &mt LG(C) C &mt LG(V) V  &mt LG(B) B         &kp N         &kp M         &kp COMMA     &kp DOT       &kp FSLH      &kp GRAVE
                     &kp LGUI      &kp LALT      &mo 3         &mo 1         &kp LSHIFT    &kp LGUI      &mt LG(RET) RET         &kp SPACE       &mo 2         &mo 4         &kp RALT      &kp LC(ESC)
+                    /* 5-way switch, as wired: down right up left centre */
+                    &kp DOWN      &kp RIGHT     &kp UP        &kp LEFT      &kp RET
+                    /* encoder push button */
+                    &kp C_MUTE
                 >;
-                    sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;
+                    sensor-bindings = <&enc_page_scroll>;
             };
             lower_layer {
                 display-name = "Lower";
@@ -170,8 +227,12 @@
                     &trans        &trans        &trans        &trans        &trans        &trans        &kp LA(LEFT)    &mt LA(LEFT) LEFT      &kp DOWN       &kp UP       &mt LA(RIGHT) RIGHT           &kp LA(RIGHT)
                     &trans        &trans        &cap_in_Chrome         &paste_unformatted_word  &kp LC(LA(LG(M)))        &trans        &trans        &trans        &trans        &kp END       &kp PG_UP     &kp PG_DN
                     &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans
+                    /* 5-way switch, as wired: down right up left centre */
+                    &trans        &trans        &trans        &trans        &trans
+                    /* encoder push button */
+                    &trans
                 >;
-                    sensor-bindings = <&inc_dec_kp PG_UP PG_DN>;
+                    sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;
             };
             raise_layer {
                 display-name = "Raise";
@@ -181,6 +242,10 @@
                     &trans        &trans        &trans        &trans        &trans        &trans        &kp UNDER     &kp PLUS      &kp LBRC      &kp RBRC      &kp PIPE      &kp TILDE
                     &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans
                     &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans
+                    /* 5-way switch, as wired: down right up left centre */
+                    &trans        &trans        &trans        &trans        &trans
+                    /* encoder push button */
+                    &trans
                 >;
                     sensor-bindings = <&inc_dec_kp C_NEXT C_PREV>;
             };
@@ -192,6 +257,10 @@
                     &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans
                     &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans
                     &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans
+                    /* 5-way switch, as wired: down right up left centre */
+                    &trans        &trans        &trans        &trans        &trans
+                    /* encoder push button */
+                    &trans
                 >;
                     sensor-bindings = <&inc_dec_kp C_BRI_UP C_BRI_DN>;
             };
@@ -209,6 +278,9 @@
              *   pos 25  A -> MB4 back      pos 28  F -> MB1 LEFT click
              *   pos 26  S -> MB3 middle    pos 29  G -> MB5 forward
              *   pos 27  D -> MB2 right
+             *
+             * The 5-way switch (60-64) scrolls here and clicks middle in the
+             * centre, so the right thumb can scroll while the left drives the pad.
              */
             mouse_layer {
                 display-name = "Mouse";
@@ -218,6 +290,10 @@
                     &trans        &mkp MB4      &mkp MB3     &mkp MB2     &mkp MB1     &mkp MB5      &trans        &trans        &trans        &trans        &trans        &trans
                     &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans
                     &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans
+                    /* 5-way switch, as wired: down right up left centre */
+                    &msc SCRL_DOWN &msc SCRL_RIGHT &msc SCRL_UP &msc SCRL_LEFT &mkp MB3
+                    /* encoder push button */
+                    &trans
                 >;
                     sensor-bindings = <&enc_scroll>;
             };

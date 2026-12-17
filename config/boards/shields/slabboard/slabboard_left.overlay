@@ -149,6 +149,15 @@ nice_view_spi: &spi3 {
         press-and-hold;
         press-and-hold-time = <250>;
         scroll;
+
+        /*
+         * Two-finger vertical scroll direction, flipped at Mason's request
+         * (2026-12-17). This is the driver's own software negation of the
+         * scroll delta (iqs5xx.c, before INPUT_REL_WHEEL is reported), not a
+         * chip register, so the XY_CONFIG_0 caveat above does not apply.
+         * Remove the line to go back. Horizontal scroll is unchanged.
+         */
+        natural-scroll-y;
     };
 };
 

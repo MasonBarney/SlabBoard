@@ -8,7 +8,7 @@ half, and a rotary encoder plus a 5-way navigation switch on the right.
 |---|---|
 | Keys | 60, a full 5×6 grid per half, `col2row` diodes |
 | Controllers | 2 × nice!nano v2, split over BLE, left half is central |
-| Left half | Azoteq TPS65 trackpad (I²C), nice!view display (SPI) |
+| Left half | Azoteq TPS65 trackpad (I²C), nice!view display (SPI) with a custom status screen: both halves' battery, host and split-link state, Bluetooth profile, WPM and layer |
 | Right half | DFRobot SEN0235 (EC11) rotary encoder with push button, 5-way navigation switch on its own [breakout board](https://github.com/MasonBarney/SlabBoard-5way-breakout) |
 | Lighting | none |
 

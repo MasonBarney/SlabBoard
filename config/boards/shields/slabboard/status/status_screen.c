@@ -239,6 +239,8 @@ static void draw_top(void) {
             strcat(host, LV_SYMBOL_SETTINGS);
         }
         break;
+    default:
+        break;
     }
     draw_text(canvas, 46, 0, 22, &sym, host);
 

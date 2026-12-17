@@ -273,6 +273,25 @@ transform, rather than permuting flags. And mind the ordering trap -- in
 first and the inverts are tested against the **post-swap** code, so with `XY_SWAP`
 set, `X_INVERT` negates what started as the Y value.
 
+## Encoder scroll, trackpad scroll, status screen (2026-12-17)
+
+- **Encoder**: Base scrolls, Lower is volume (swapped at Mason's request). Base
+  scroll is a real mouse wheel, `enc_page_scroll` in the keymap, replacing
+  Page Up/Down: `ENC_WHEEL_UNITS` wheel units per detent (tune that number).
+  It is a dedicated `zmk,behavior-input-two-axis` with a 10 ms period held for
+  15 ms, so exactly one report fires per detent. Plain `&msc` in a
+  sensor-rotate is timer driven and emits nothing or a variable amount.
+- **Trackpad**: `natural-scroll-y` on the node flips two-finger vertical scroll.
+  That is the driver negating the delta in software, not an XY_CONFIG_0 bit.
+- **nice!view**: SlabBoard's own central screen, `config/boards/shields/slabboard/
+  status/` + the shield `CMakeLists.txt`. Rows: L battery + host state, R
+  battery + split-link state, BT profiles 1-5 small on one line; then WPM and
+  layer. `slabboard_left.conf` sets `CONFIG_NICE_VIEW_WIDGET_STATUS=n` (the stock
+  widget's screen would collide) and turns on what it used to select. The R
+  battery needs `ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING`; the R link state
+  comes from Zephyr BLE conn callbacks filtered on `BT_CONN_ROLE_CENTRAL`, since
+  ZMK raises no split-connected event on the central.
+
 ## Fixed: the encoder over-triggered 4×
 
 `slabboard.dtsi` had `steps = <30>` and `triggers-per-rotation = <30>`, which fired the

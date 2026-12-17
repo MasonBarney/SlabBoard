@@ -20,6 +20,10 @@
 #include <dt-bindings/zmk/keys.h>
 #include <dt-bindings/zmk/bt.h>
 #include <dt-bindings/zmk/pointing.h>   /* &mkp, &msc, MB1..MB5 */
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+
+/* Wheel units per encoder detent on Base. See enc_page_scroll. */
+#define ENC_WHEEL_UNITS 6
 
 /* Custom Device-tree */
 &mt {
@@ -147,11 +151,52 @@
          * inc_dec_kp as a sensor behaviour, so wrap &msc in a generic
          * zmk,behavior-sensor-rotate to get scroll out of the encoder.
          */
+        /*
+         * Encoder scroll for the Base layer: a real mouse wheel, with a fixed
+         * number of wheel units per detent.
+         *
+         * &msc can't do this. It is timer driven (one report every
+         * trigger-period-ms while "held"), and a sensor-rotate tap is shorter
+         * than one period, so &msc from an encoder emits nothing or a
+         * variable amount. enc_wheel is a second two-axis instance with no
+         * acceleration and a 10 ms period, and enc_page_scroll holds it for
+         * 15 ms: exactly one report per detent, of ENC_WHEEL_UNITS.
+         *
+         * Replaces Page Up / Page Down (Mason, 2026-12-17: "just a bit
+         * slower"). TUNE ENC_WHEEL_UNITS: higher scrolls further per click.
+         * To flip the knob's direction, swap the two bindings.
+         */
+        enc_wheel: enc_wheel {
+            compatible = "zmk,behavior-input-two-axis";
+            #binding-cells = <1>;
+            x-input-code = <INPUT_REL_HWHEEL>;
+            y-input-code = <INPUT_REL_WHEEL>;
+            trigger-period-ms = <10>;
+            time-to-max-speed-ms = <0>;
+            acceleration-exponent = <0>;
+        };
+
+        enc_page_scroll: enc_page_scroll {
+            compatible = "zmk,behavior-sensor-rotate";
+            #sensor-binding-cells = <0>;
+            /* speed is units per second; 10 ms of it = ENC_WHEEL_UNITS */
+            bindings = <&enc_wheel MOVE_Y(ENC_WHEEL_UNITS * 100)>,
+                       <&enc_wheel MOVE_Y(-(ENC_WHEEL_UNITS * 100))>;
+            tap-ms = <15>;
+        };
+
         enc_scroll: enc_scroll {
             compatible = "zmk,behavior-sensor-rotate";
             #sensor-binding-cells = <0>;
             bindings = <&msc SCRL_UP>, <&msc SCRL_DOWN>;
         };
+    };
+};
+
+/ {
+    enc_wheel_listener: enc_wheel_listener {
+        compatible = "zmk,input-listener";
+        device = <&enc_wheel>;
     };
 };
 
@@ -172,7 +217,7 @@
                     /* encoder push button */
                     &kp C_MUTE
                 >;
-                    sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;
+                    sensor-bindings = <&enc_page_scroll>;
             };
             lower_layer {
                 display-name = "Lower";
@@ -187,7 +232,7 @@
                     /* encoder push button */
                     &trans
                 >;
-                    sensor-bindings = <&inc_dec_kp PG_UP PG_DN>;
+                    sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;
             };
             raise_layer {
                 display-name = "Raise";

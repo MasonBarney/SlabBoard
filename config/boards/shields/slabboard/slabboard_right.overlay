@@ -24,7 +24,7 @@
      * 5-way navigation switch, whose five contacts each reach a row through
      * their own diode (band toward the row, like every other key):
      *   ROW 0 P0.22 up    ROW 1 P0.24 down   ROW 2 P1.00 left
-     *   ROW 3 P0.11 right ROW 4 P1.04 centre
+     *   ROW 3 P0.11 right ROW 4 P0.06 centre (P1.04 on main)
      * On the revision 2 build the contacts landed differently: tested
      * 2026-12-07, rows 0-3 are physically down, right, up, left. The keymap
      * bindings at 60-63 are ordered to match; nothing changed here.
@@ -32,6 +32,22 @@
     /* Revision 2 build, as wired (tested 2026-12-07): the mirror of the
      * left half, inner index to outer pinky P0.09, P1.15, P0.02, P0.29,
      * P0.31, P1.06. */
+    /*
+     * SPARE BUILD (branch right-row4-p0.06), right half only: ROW 4 moved
+     * from P1.04 to P0.06. The right half's P1.04 went leaky on 2026-12-25
+     * (diode-mode readings to VCC and GND both far below a healthy pin), so
+     * the bottom-row wire, which also carries the 5-way centre contact,
+     * moves to the spare P0.06. The left half keeps ROW 4 on P1.04.
+     * Flash this only if the wire has actually been moved.
+     */
+    row-gpios
+        = <&gpio0 22 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>   /* ROW 0  P0.22 */
+        , <&gpio0 24 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>   /* ROW 1  P0.24 */
+        , <&gpio1  0 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>   /* ROW 2  P1.00 */
+        , <&gpio0 11 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>   /* ROW 3  P0.11 */
+        , <&gpio0  6 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>   /* ROW 4  P0.06 (was P1.04) */
+        ;
+
     col-gpios
         = <&gpio0  9 GPIO_ACTIVE_HIGH>   /* COL 6   P0.09  inner index */
         , <&gpio1 15 GPIO_ACTIVE_HIGH>   /* COL 7   P1.15 */
@@ -88,4 +104,13 @@
 
 &physical_layout0 {
     kscan = <&kscan_composite>;
+};
+
+/*
+ * P0.06 is the nice!nano's default UART0 TX pin. UART0 is not enabled on
+ * this half (no snippet or overlay turns it on), but say so explicitly so
+ * nothing can ever claim ROW 4's pin.
+ */
+&uart0 {
+    status = "disabled";
 };
